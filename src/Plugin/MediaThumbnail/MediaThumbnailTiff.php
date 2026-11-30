@@ -66,11 +66,20 @@ class MediaThumbnailTiff extends MediaThumbnailBase {
       }
     }
 
-    // Convert the image to JPG.
-    $im->setImageFormat('jpg');
-    $image = $im->getImageBlob();
-    $im->clear();
-    $im->destroy();
+    // Convert the image to JPG. This fails for images JPEG can't hold, e.g.
+    // taller than 65500 pixels.
+    try {
+      $im->setImageFormat('jpg');
+      $image = $im->getImageBlob();
+    }
+    catch (\ImagickException $e) {
+      $this->logger->warning($e->getMessage());
+      return NULL;
+    }
+    finally {
+      $im->clear();
+      $im->destroy();
+    }
 
     // Return a new managed file object using the generated thumbnail.
     return \Drupal::service('file.repository')->writeData($image, $sourceUri . '.jpg');
