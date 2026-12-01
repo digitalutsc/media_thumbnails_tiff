@@ -1,19 +1,21 @@
-name: Mirror and run GitLab CI
+# Mirrors release branches and tags to drupal.org with the shared workflow in
+# digitalutsc/reusable_workflows (gitlab-mirror.yml). The job fails if
+# drupal.org doesn't end up at the pushed commit. Needs the GITLAB_PASSWORD
+# repository secret (a drupal.org access token with write_repository).
+name: Mirror to drupal.org
 
-on: [push]
+on:
+  push:
+    branches: [ master ]
+    tags: [ '*' ]
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v1
-    - name: Mirror + trigger CI
-      uses: SvanBoxel/gitlab-mirror-and-ci-action@master
-      with:
-        args: "https://git.drupalcode.org/project/media_thumbnails_tiff"
-      env:
-        GITLAB_HOSTNAME: "git.drupal.org"
-        GITLAB_USERNAME: "project_113252_bot"
-        GITLAB_PASSWORD: ${{ secrets.GITLAB_PASSWORD }}
-        GITLAB_PROJECT_ID: "113252"
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  mirror:
+    uses: digitalutsc/reusable_workflows/.github/workflows/gitlab-mirror.yml@main
+    with:
+      drupal_project: media_thumbnails_tiff
+      gitlab_username: project_113252_bot
+    secrets: inherit
